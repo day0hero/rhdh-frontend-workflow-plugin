@@ -1,0 +1,37 @@
+app:
+  title: Red Hat Developer Hub Request Portal
+  baseUrl: http://localhost:3000
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", 'http:', 'https:']
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+
+requestPortal:
+  git:
+    repository: ${REQUEST_PORTAL_GIT_REPO}
+    branch: ${REQUEST_PORTAL_GIT_BRANCH:-main}
+    basePath: requests
+  workflows:
+    gitops:
+      enabled: ${GITOPS_ENABLED:-true}
+      webhookUrl: ${GITOPS_WEBHOOK_URL}
+    aap:
+      enabled: ${AAP_ENABLED:-true}
+      apiUrl: ${AAP_API_URL}
+      token: ${AAP_TOKEN}
+    openshiftPipelines:
+      enabled: ${OPENSHIFT_PIPELINES_ENABLED:-true}
+      apiUrl: ${OPENSHIFT_PIPELINES_API_URL}
+      token: ${OPENSHIFT_PIPELINES_TOKEN}

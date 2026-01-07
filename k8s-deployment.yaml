@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: request-portal-backend
+  labels:
+    app: request-portal-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: request-portal-backend
+  template:
+    metadata:
+      labels:
+        app: request-portal-backend
+    spec:
+      containers:
+      - name: request-portal-backend
+        image: request-portal-plugin:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+        - name: REQUEST_PORTAL_GIT_REPO
+          valueFrom:
+            secretKeyRef:
+              name: request-portal-secrets
+              key: git-repo
+        - name: REQUEST_PORTAL_GIT_BRANCH
+          value: "main"
+        - name: REQUEST_PORTAL_GIT_BASE_PATH
+          value: "requests"
+        - name: GIT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: request-portal-secrets
+              key: git-token
+        - name: GITOPS_ENABLED
+          value: "true"
+        - name: GITOPS_WEBHOOK_URL
+          valueFrom:
+            secretKeyRef:
+              name: request-portal-secrets
+              key: gitops-webhook-url
+        - name: AAP_ENABLED
+          value: "false"
+        - name: OPENSHIFT_PIPELINES_ENABLED
+          value: "false"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: request-portal-backend
+spec:
+  selector:
+    app: request-portal-backend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: request-portal-secrets
+type: Opaque
+stringData:
+  git-repo: "https://github.com/your-org/request-portal-repo.git"
+  git-token: "your-git-token-here"
+  gitops-webhook-url: "https://your-gitops-webhook-url.com/webhook"
